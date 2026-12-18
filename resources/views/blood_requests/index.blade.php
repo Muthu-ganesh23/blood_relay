@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-3xl font-bold text-white tracking-tight">Blood Requests</h2>
-                <p class="text-sm text-slate-400 mt-1">Post an emergency request or view active blood requests nearby.</p>
+                <p class="text-sm text-slate-400 mt-1">Post an emergency request or view and accept active blood requests nearby.</p>
             </div>
             <button type="button" onclick="document.getElementById('postRequestForm').classList.toggle('hidden')"
                     class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-lg shadow-rose-900/40 transition">
@@ -101,6 +101,7 @@
                         <th class="px-5 py-4 text-left font-semibold text-slate-300 uppercase">Contact</th>
                         <th class="px-5 py-4 text-left font-semibold text-slate-300 uppercase">Urgency</th>
                         <th class="px-5 py-4 text-left font-semibold text-slate-300 uppercase">Status</th>
+                        <th class="px-5 py-4 text-left font-semibold text-slate-300 uppercase">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-white/10">
@@ -123,10 +124,25 @@
                                 {{ $req->urgency }}
                             </td>
                             <td class="px-5 py-4 capitalize text-xs font-semibold text-slate-200">{{ $req->status }}</td>
+                            <td class="px-5 py-4">
+                                @if($req->status === 'open')
+                                    <form method="POST" action="{{ route('blood-requests.accept', $req->id) }}">
+                                        @csrf
+                                        <button type="submit"
+                                                class="px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition">
+                                            Accept Request
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-300">
+                                        {{ $req->relay_code ?? 'Accepted' }}
+                                    </span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-10 text-center text-slate-400">
+                            <td colspan="8" class="px-6 py-10 text-center text-slate-400">
                                 No blood requests yet. Click <strong class="text-white">+ Post Request</strong> above to add one.
                             </td>
                         </tr>

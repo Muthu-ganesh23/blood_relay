@@ -3,34 +3,43 @@
 use App\Http\Controllers\BloodRequestController;
 use App\Http\Controllers\MedicineStockController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RelayResponseController;
+use App\Models\BloodRequest;
+use App\Models\MedicineStock;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('dashboard');
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : view('welcome');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard with live stats variables
+Route::get('/dashboard', function () {
+    $openRequests   = BloodRequest::where('status', 'open')->count();
+    $readyDonors    = User::where('is_available', true)->count();
+    $expiringSoon   = MedicineStock::where('is_expiring_soon', true)->count();
+    $totalMedicines = MedicineStock::count();
+
+    return view('dashboard', compact('openRequests', 'readyDonors', 'expiringSoon', 'totalMedicines'));
+})->name('dashboard');
+
+    // Blood Requests (Unified view + Accept route)
+    Route::resource('blood-requests', BloodRequestController::class)
+        ->only(['index', 'create', 'store']);
+    Route::post('/blood-requests/{bloodRequest}/accept', [BloodRequestController::class, 'accept'])
+        ->name('blood-requests.accept');
+
+    // Medicine Stocks (Unified view + Add form)
+    Route::resource('medicine-stocks', MedicineStockController::class)
+        ->only(['index', 'create', 'store']);
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-
-    // Profile Routes
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Blood Requests (Separate Pages)
-    Route::get('/blood-requests', [BloodRequestController::class, 'index'])->name('blood-requests.index');
-    Route::get('/blood-requests/create', [BloodRequestController::class, 'create'])->name('blood-requests.create');
-    Route::post('/blood-requests', [BloodRequestController::class, 'store'])->name('blood-requests.store');
-    Route::get('/blood-requests/{bloodRequest}', [BloodRequestController::class, 'show'])->name('blood-requests.show');
-    Route::post('/blood-requests/{bloodRequest}/respond', [RelayResponseController::class, 'store'])->name('blood-requests.respond');
-
-    // Medicine Stocks (Separate Pages)
-    Route::get('/medicine-stocks', [MedicineStockController::class, 'index'])->name('medicine-stocks.index');
-    Route::get('/medicine-stocks/create', [MedicineStockController::class, 'create'])->name('medicine-stocks.create');
-    Route::post('/medicine-stocks', [MedicineStockController::class, 'store'])->name('medicine-stocks.store');
 });
 
 require __DIR__.'/auth.php';

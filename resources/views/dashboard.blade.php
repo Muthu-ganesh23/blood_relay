@@ -35,15 +35,15 @@
                 <!-- Minimal Inline Stats Strip -->
                 <div class="pt-8 border-t border-white/10 grid grid-cols-3 gap-6 max-w-xl">
                     <div>
-                        <div class="text-3xl font-bold text-white">{{ \App\Models\BloodRequest::where('status', 'open')->count() }}</div>
+                        <div class="text-3xl font-bold text-white">{{ $openRequests }}</div>
                         <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Open Requests</div>
                     </div>
                     <div>
-                        <div class="text-3xl font-bold text-white">{{ \App\Models\User::where('is_available', true)->count() }}</div>
+                        <div class="text-3xl font-bold text-white">{{ $readyDonors }}</div>
                         <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Ready Donors</div>
                     </div>
                     <div>
-                        <div class="text-3xl font-bold text-amber-200">{{ \App\Models\MedicineStock::where('is_expiring_soon', true)->count() }}</div>
+                        <div class="text-3xl font-bold text-amber-200">{{ $expiringSoon }}</div>
                         <div class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Expiring Soon</div>
                     </div>
                 </div>
@@ -162,9 +162,9 @@
                         <span>Total Tracked</span>
                         <span class="text-emerald-300 font-bold">Live</span>
                     </div>
-                    <div class="text-5xl font-bold text-white">{{ \App\Models\MedicineStock::count() }}</div>
+                    <div class="text-5xl font-bold text-white">{{ $totalMedicines }}</div>
                     <div class="text-xs text-amber-200 pt-1">
-                        {{ \App\Models\MedicineStock::where('is_expiring_soon', true)->count() }} items expiring within 7 days
+                        {{ $expiringSoon }} items expiring within 7 days
                     </div>
                 </div>
             </div>
